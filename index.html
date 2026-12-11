@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Strict no-zoom viewport configuration -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>IMRANIA COMPANY — Luxury Car Investments</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            espresso: '#231D1A',
+            stonebg: '#F7F5F2',
+            stonesub: '#F1EFEA',
+            ink: '#18181B',
+            muted: '#6B7280',
+            emeraldroi: '#059669',
+            amberval: '#D97706',
+            mintpill: '#DCFCE7',
+            goldpill: '#FEF3C7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Strict no-zoom and smooth vertical scrolling */
+    html, body {
+      touch-action: pan-x pan-y;
+      -webkit-text-size-adjust: 100%;
+      background-color: #F7F5F2;
+      color: #18181B;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      min-height: 100dvh;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F5F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+
+    .clean-card {
+      background: #FFFFFF;
+      border: 1px solid #ECE8E1;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, 0.03);
+    }
+
+    .metric-well {
+      background: #F7F5F2;
+      border: 1px solid #EFECE6;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+    .live-dot {
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center bg-stonebg text-ink">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[400px] flex flex-col gap-1.5 pointer-events-none"></div>
+
+  <!-- Approved Withdrawal Live Detector Modal -->
+  <div id="withdrawal-detector-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="clean-card rounded-2xl max-w-[360px] w-full p-5 text-center shadow-xl">
+      <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-mintpill text-emeraldroi flex items-center justify-center text-lg">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-mintpill text-emeraldroi mb-1.5">
+        Withdrawal Approved
+      </span>
+      <h3 class="text-base font-extrabold text-ink mb-1">Payout Approved</h3>
+      <p id="detector-modal-msg" class="text-xs text-muted mb-4 leading-relaxed">
+        Your withdrawal request has been approved.
+      </p>
+      <button type="button" onclick="dismissDetectorModal()" class="w-full py-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition">
+        Acknowledge
+      </button>
+    </div>
+  </div>
+
+  <!-- Proof Screenshot Viewer Modal -->
+  <div id="proof-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="clean-card rounded-2xl max-w-[380px] w-full p-4">
+      <div class="flex justify-between items-center mb-2.5">
+        <h4 class="font-bold text-ink text-xs">Payment Proof</h4>
+        <button type="button" onclick="closeProofModal()" class="w-7 h-7 rounded-lg bg-stonebg text-ink flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-stonebg border border-stone-200 max-h-[60vh] flex items-center justify-center">
+        <img id="proof-viewer-img" src="" alt="Payment Proof" class="w-full h-auto object-contain">
+      </div>
+      <p id="proof-viewer-meta" class="text-[11px] text-muted mt-2.5 text-center font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Vehicle Product Editor Modal (For 0768922559 / Sean 700) -->
+  <div id="product-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-3 overflow-y-auto">
+    <div class="clean-card rounded-2xl max-w-[390px] w-full p-4 my-auto shadow-xl">
+      <div class="flex justify-between items-center pb-2.5 mb-3 border-b border-stone-200">
+        <h4 id="prod-modal-title" class="font-extrabold text-ink text-sm">Vehicle Plan Settings</h4>
+        <button type="button" onclick="closeProductModal()" class="w-7 h-7 rounded-lg bg-stonebg text-ink flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="saveProductFromModal(event)" class="space-y-2.5">
+        <input type="hidden" id="edit-prod-id">
+        <div>
+          <label class="block text-[11px] font-bold text-ink mb-1">Vehicle Name</label>
+          <input type="text" id="edit-prod-name" required placeholder="e.g. Porsche 911 Carrera" class="w-full px-3 py-2 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-ink mb-1">Price (UGX)</label>
+            <input type="number" id="edit-prod-price" min="1000" required oninput="updateModalCalcPreview()" class="w-full px-3 py-2 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-ink mb-1">Category</label>
+            <select id="edit-prod-cat" class="w-full px-3 py-2 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+              <option value="SUV">SUV</option>
+              <option value="EXECUTIVE">EXECUTIVE</option>
+              <option value="SUPERCAR">SUPERCAR</option>
+              <option value="HYPERCAR">HYPERCAR</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-ink mb-1">Daily Income (%)</label>
+            <input type="number" id="edit-prod-pct" step="0.1" min="0.1" max="1000" required oninput="updateModalCalcPreview()" class="w-full px-3 py-2 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-ink mb-1">Cycle Days</label>
+            <input type="number" id="edit-prod-days" min="1" max="365" required oninput="updateModalCalcPreview()" class="w-full px-3 py-2 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl metric-well flex justify-between text-[11px]">
+          <span class="text-muted">Daily: <strong id="modal-preview-daily" class="text-emeraldroi">UGX 0</strong></span>
+          <span class="text-muted">Total: <strong id="modal-preview-total" class="text-amberval">UGX 0</strong></span>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-ink mb-1">Vehicle Image URL</label>
+          <input type="text" id="edit-prod-img" required placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
+            <input type="checkbox" id="edit-prod-active" checked class="w-4 h-4 rounded accent-ink">
+            Active in Plans
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button type="button" onclick="closeProductModal()" class="py-2.5 rounded-xl bg-stonebg text-ink font-bold text-xs">Cancel</button>
+          <button type="submit" class="py-2.5 rounded-xl bg-ink text-white font-bold text-xs">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- AUTHENTICATION VIEW (NO SERVER LINK)       -->
+  <!-- ========================================== -->
+  <div id="auth-screen" class="w-full max-w-[420px] min-h-screen flex flex-col bg-stonebg">
+    <!-- Top Espresso Bar -->
+    <div class="w-full bg-espresso text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-white text-espresso font-extrabold text-xs flex items-center justify-center">
+          IC
+        </div>
+        <div>
+          <span class="text-sm font-extrabold tracking-tight block leading-none">IMRANIA COMPANY</span>
+          <span class="text-[10px] text-stone-300">Luxury Car Investments • 50 Days • 28% Daily</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 flex-1 flex flex-col justify-center space-y-4">
+      <div class="clean-card rounded-2xl p-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-stonebg rounded-xl mb-4">
+          <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-ink text-white transition">
+            Login
+          </button>
+          <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold text-muted hover:text-ink transition">
+            Register
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Phone Number</label>
+            <input type="tel" id="login-phone" required placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Password</label>
+            <input type="password" id="login-password" required placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition">
+            Login
+          </button>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-2.5 hidden">
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Full Name</label>
+            <input type="text" id="reg-name" required placeholder="Enter full name" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Phone Number</label>
+            <input type="tel" id="reg-phone" required placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Password</label>
+            <input type="password" id="reg-password" required placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Referral Code (Optional)</label>
+            <input type="text" id="reg-ref" placeholder="e.g. IMR-768" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs uppercase focus:outline-none focus:border-ink">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition mt-1">
+            Register Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MAIN APPLICATION SHELL                     -->
+  <!-- ========================================== -->
+  <div id="app-shell" class="hidden w-full max-w-[420px] min-h-screen flex flex-col bg-stonebg pb-20">
+
+    <!-- Dark Espresso Top Header Bar (#231D1A) -->
+    <header class="sticky top-0 z-30 w-full bg-espresso text-white px-3.5 py-2.5 flex items-center justify-between shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-white text-espresso font-extrabold text-xs flex items-center justify-center shrink-0">
+          IC
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-extrabold tracking-tight text-white truncate">IMRANIA</h1>
+            <span id="director-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-400 text-espresso text-[9px] font-extrabold uppercase">
+              Director
+            </span>
+          </div>
+          <p id="header-user-info" class="text-[11px] text-stone-300 truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="header-console-btn" onclick="switchNav('console')" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-400 text-espresso text-[11px] font-extrabold items-center gap-1">
+          <i class="fa-solid fa-sliders"></i> Console
+        </button>
+        <button type="button" onclick="logoutUser()" title="Sign Out" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs transition">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Approved Withdrawal Banner (Appears when an approved withdrawal is detected) -->
+    <div id="approved-withdrawal-banner" class="hidden mx-3.5 mt-3 p-3 rounded-2xl bg-mintpill border border-emerald-300 text-ink flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <i class="fa-solid fa-circle-check text-emeraldroi text-sm shrink-0"></i>
+        <p id="approved-banner-text" class="text-[11px] font-bold text-ink truncate"></p>
+      </div>
+      <button type="button" onclick="openLatestApprovedModal()" class="px-2.5 py-1 rounded-lg bg-ink text-white text-[10px] font-bold shrink-0">
+        View
+      </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: HOME                                -->
+    <!-- ========================================== -->
+    <main id="view-home" class="p-3.5 space-y-3.5">
+      <div class="flex items-center justify-between pt-0.5">
+        <div>
+          <h2 class="text-lg font-extrabold text-ink tracking-tight">Luxury Car Portfolio</h2>
+          <p class="text-xs text-muted">50-day cycles with 28% daily income</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-mintpill text-emeraldroi text-[11px] font-bold shrink-0">
+          50d • 28%/24h
+        </span>
+      </div>
+
+      <!-- Balances & Quick Actions Card -->
+      <div class="clean-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-muted block">Wallet Balance</span>
+            <span id="home-balance" class="text-2xl font-extrabold text-ink">UGX 0</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-stonebg text-ink text-[11px] font-bold">
+            Code: <span id="home-user-code">IMR-000</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="metric-well rounded-xl py-2 px-1">
+            <span class="text-[10px] text-muted block">Earned Income</span>
+            <span id="home-earned-income" class="text-xs font-extrabold text-emeraldroi">UGX 0</span>
+          </div>
+          <div class="metric-well rounded-xl py-2 px-1">
+            <span class="text-[10px] text-muted block">Referral Comm.</span>
+            <span id="home-referral-comm" class="text-xs font-extrabold text-ink">UGX 0</span>
+          </div>
+          <div class="metric-well rounded-xl py-2 px-1">
+            <span class="text-[10px] text-muted block">Active Cars</span>
+            <span id="home-active-cars" class="text-xs font-extrabold text-amberval">0</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="switchNav('deposit')" class="py-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition">
+            Deposit
+          </button>
+          <button type="button" onclick="switchNav('account')" class="py-2.5 rounded-xl bg-stonebg hover:bg-stonesub border border-stone-200 text-ink font-bold text-xs transition">
+            Withdraw
+          </button>
+        </div>
+      </div>
+
+      <!-- Approved Withdrawal Real-Time Detector Card -->
+      <div class="clean-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emeraldroi live-dot"></span>
+          <span class="text-xs font-semibold text-ink">Withdrawal Approval Detector</span>
+        </div>
+        <span id="detector-approved-badge" class="px-2.5 py-0.5 rounded-full bg-mintpill text-emeraldroi text-[11px] font-bold">
+          0 Approved
+        </span>
+      </div>
+
+      <!-- Active Car Investments -->
+      <div class="clean-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-ink">Active Car Investments</h3>
+          <button type="button" onclick="collectDailyEarnings()" class="px-3 py-1.5 rounded-xl bg-ink text-white text-[11px] font-bold active:scale-95 transition">
+            Collect 24h Yield
+          </button>
+        </div>
+        <div id="my-portfolio-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Featured Luxury Cars -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-ink">Luxury Car Fleet</h3>
+          <button type="button" onclick="switchNav('plans')" class="text-xs font-bold text-ink underline">All 12 Plans</button>
+        </div>
+        <div id="featured-cars-container" class="space-y-3"></div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: PLANS (12 LUXURY CARS)              -->
+    <!-- ========================================== -->
+    <main id="view-plans" class="hidden p-3.5 space-y-3.5">
+      <div class="flex items-center justify-between pt-0.5">
+        <div>
+          <h2 class="text-lg font-extrabold text-ink tracking-tight">Investment Plans</h2>
+          <p class="text-xs text-muted">50 days cycle • 28% daily income default</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-mintpill text-emeraldroi text-[11px] font-bold shrink-0">
+          50d • 28%/24h
+        </span>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button type="button" onclick="filterFleet('ALL')" class="fleet-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-ink text-white shrink-0" data-cat="ALL">All Plans</button>
+        <button type="button" onclick="filterFleet('SUV')" class="fleet-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink border border-stone-200 shrink-0" data-cat="SUV">SUV</button>
+        <button type="button" onclick="filterFleet('EXECUTIVE')" class="fleet-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink border border-stone-200 shrink-0" data-cat="EXECUTIVE">Executive</button>
+        <button type="button" onclick="filterFleet('SUPERCAR')" class="fleet-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink border border-stone-200 shrink-0" data-cat="SUPERCAR">Supercar</button>
+        <button type="button" onclick="filterFleet('HYPERCAR')" class="fleet-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink border border-stone-200 shrink-0" data-cat="HYPERCAR">Hypercar</button>
+      </div>
+
+      <div id="fleet-catalog-container" class="space-y-3.5"></div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: INVITE (LV1 30%, LV2 10%, LV3 2%)   -->
+    <!-- ========================================== -->
+    <main id="view-invite" class="hidden p-3.5 space-y-3.5">
+      <div class="pt-0.5">
+        <h2 class="text-lg font-extrabold text-ink tracking-tight">Invite & Commissions</h2>
+        <p class="text-xs text-muted">LV1 30% • LV2 10% • LV3 2% + Milestone Rewards</p>
+      </div>
+
+      <!-- Commission Rates Card -->
+      <div class="clean-card rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Commission Structure</h3>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="metric-well rounded-xl p-2.5">
+            <span class="text-[10px] font-semibold text-muted block">LV1</span>
+            <span class="text-base font-extrabold text-emeraldroi block my-0.5">30%</span>
+            <span class="text-[10px] text-muted">Direct</span>
+          </div>
+          <div class="metric-well rounded-xl p-2.5">
+            <span class="text-[10px] font-semibold text-muted block">LV2</span>
+            <span class="text-base font-extrabold text-ink block my-0.5">10%</span>
+            <span class="text-[10px] text-muted">Level 2</span>
+          </div>
+          <div class="metric-well rounded-xl p-2.5">
+            <span class="text-[10px] font-semibold text-muted block">LV3</span>
+            <span class="text-base font-extrabold text-amberval block my-0.5">2%</span>
+            <span class="text-[10px] text-muted">Level 3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Referral Code & Link Card -->
+      <div class="clean-card rounded-2xl p-4 space-y-2">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-bold text-ink">Referral Code: <span id="team-ref-code" class="font-mono">IMR-000</span></span>
+          <span class="text-muted">Invited: <strong id="team-invite-count" class="text-ink">0</strong></span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-stonebg px-2.5 py-1.5 rounded-xl border border-stone-200">
+          <input id="team-ref-link" type="text" readonly class="bg-transparent text-[11px] text-ink w-full focus:outline-none font-mono">
+          <button type="button" onclick="copyReferralLink()" class="px-3 py-1 rounded-lg bg-ink text-white text-[11px] font-bold shrink-0">
+            Copy Link
+          </button>
+        </div>
+      </div>
+
+      <!-- Claimable Invite Milestone Rewards -->
+      <div class="space-y-2.5">
+        <h3 class="text-sm font-extrabold text-ink">Invite Milestone Rewards</h3>
+        <div id="milestone-rewards-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Referral Commission Log -->
+      <div class="clean-card rounded-2xl p-4 space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Commission History</h3>
+        <div id="team-members-list" class="space-y-1.5 text-xs text-muted"></div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: DEPOSIT (5s CONNECTING -> 0768922559)-->
+    <!-- ========================================== -->
+    <main id="view-deposit" class="hidden p-3.5 space-y-3.5">
+      <div class="flex items-center justify-between pt-0.5">
+        <div>
+          <h2 class="text-lg font-extrabold text-ink tracking-tight">Deposit Funds</h2>
+          <p class="text-xs text-muted">Select network, amount & phone to continue</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-mintpill text-emeraldroi text-[11px] font-bold">
+          UGX
+        </span>
+      </div>
+
+      <!-- Step 1: Network, Amount & Phone -->
+      <div id="deposit-step-input" class="clean-card rounded-2xl p-4 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1.5">Select Mobile Money Network</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="net-btn-MTN" onclick="selectNetwork('MTN')" class="net-choice-btn py-2.5 px-3 rounded-xl bg-ink text-white border border-ink text-xs font-extrabold flex items-center justify-center gap-2 transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> MTN MoMo
+            </button>
+            <button type="button" id="net-btn-AIRTEL" onclick="selectNetwork('AIRTEL')" class="net-choice-btn py-2.5 px-3 rounded-xl bg-stonebg text-ink border border-stone-200 text-xs font-bold flex items-center justify-center gap-2 transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Airtel Money
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">Amount (UGX)</label>
+          <input type="number" id="dep-amount" min="5000" value="40000" required class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-sm font-extrabold focus:outline-none focus:border-ink">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-ink mb-1">Your Phone Number</label>
+          <input type="tel" id="dep-sender-phone" required placeholder="e.g. 0772123456" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs font-semibold focus:outline-none focus:border-ink">
+        </div>
+
+        <button type="button" onclick="startFiveSecondConnecting()" class="w-full py-3 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition">
+          Continue
+        </button>
+      </div>
+
+      <!-- Step 2: 5-Second "Connecting ...." Screen -->
+      <div id="deposit-connecting-screen" class="hidden clean-card rounded-2xl p-6 text-center space-y-3">
+        <div class="w-11 h-11 mx-auto rounded-full border-4 border-stone-200 border-t-ink animate-spin"></div>
+        <h3 class="text-base font-extrabold text-ink">Connecting ....</h3>
+        <p id="connecting-subtext" class="text-xs text-muted">Connecting payment channel...</p>
+        <p id="connecting-countdown" class="text-xs font-extrabold text-ink">5s</p>
+      </div>
+
+      <!-- Step 3: Recipient Number & Payment Proof Submission -->
+      <div id="deposit-recipient-proof-screen" class="hidden space-y-3.5">
+        <div class="clean-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Send Money To</span>
+            <span id="summary-network-badge" class="px-2.5 py-0.5 rounded-full bg-mintpill text-emeraldroi text-[11px] font-bold">MTN MoMo</span>
+          </div>
+
+          <div class="metric-well rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-base font-extrabold text-ink">0768922559</p>
+              <p class="text-xs font-bold text-ink">Buwombo lukman</p>
+              <p id="summary-amount-line" class="text-xs font-bold text-emeraldroi mt-0.5"></p>
+            </div>
+            <button type="button" onclick="copyRecipientNumber()" class="px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-bold shrink-0">
+              Copy
+            </button>
+          </div>
+
+          <button type="button" onclick="resetDepositFlow()" class="text-[11px] font-bold text-muted underline">
+            Edit Amount or Network
+          </button>
+        </div>
+
+        <form onsubmit="submitDepositProof(event)" class="clean-card rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink">Confirm Payment</h3>
+
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Transaction ID</label>
+            <input type="text" id="dep-txid" required placeholder="Enter transaction ID" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Payment Proof Image (Optional)</label>
+            <label class="flex flex-col items-center justify-center w-full p-3 border border-dashed border-stone-300 rounded-xl bg-stonebg cursor-pointer">
+              <i class="fa-solid fa-receipt text-base text-ink mb-1"></i>
+              <span id="dep-file-label" class="text-xs text-muted font-medium text-center">Tap to select screenshot</span>
+              <input type="file" id="dep-proof-file" accept="image/*" onchange="previewDepositFile(event)" class="hidden">
+            </label>
+            <div id="dep-preview-box" class="hidden mt-2 rounded-xl overflow-hidden border border-stone-200 max-h-36">
+              <img id="dep-preview-img" src="" alt="Payment Proof Preview" class="w-full h-32 object-cover">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition">
+            Submit Deposit
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: ACCOUNT (WITHDRAW 13% FEE & LEDGER) -->
+    <!-- ========================================== -->
+    <main id="view-account" class="hidden p-3.5 space-y-3.5">
+      <div class="pt-0.5">
+        <h2 class="text-lg font-extrabold text-ink tracking-tight">Account & Withdraw</h2>
+        <p id="account-profile-line" class="text-xs text-muted"></p>
+      </div>
+
+      <!-- Balance & Withdrawal Form (13% Fee) -->
+      <div class="clean-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs text-muted block">Available Balance</span>
+            <span id="account-balance" class="text-xl font-extrabold text-ink">UGX 0</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-goldpill text-amberval text-[11px] font-bold">
+            13% Fee
+          </span>
+        </div>
+
+        <form id="withdraw-form" onsubmit="submitWithdrawalRequest(event)" class="space-y-2.5 pt-2 border-t border-stone-100">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Withdraw Funds</h3>
+
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Network</label>
+            <select id="with-network" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs font-semibold focus:outline-none focus:border-ink">
+              <option value="MTN">MTN MoMo</option>
+              <option value="AIRTEL">Airtel Money</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Withdrawal Amount (UGX)</label>
+            <input type="number" id="with-amount" min="5000" required oninput="updateWithdrawalFeePreview()" placeholder="Enter amount in UGX" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+
+          <div class="metric-well rounded-xl p-2.5 space-y-1 text-[11px]">
+            <div class="flex justify-between text-muted">
+              <span>Withdrawal Fee (13%)</span>
+              <strong id="with-fee-preview" class="text-amberval">UGX 0</strong>
+            </div>
+            <div class="flex justify-between text-ink pt-1 border-t border-stone-200/70">
+              <span class="font-bold">Net Payout</span>
+              <strong id="with-net-preview" class="text-emeraldroi font-extrabold">UGX 0</strong>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1">Mobile Money Phone Number</label>
+            <input type="tel" id="with-phone" required placeholder="Enter payout phone number" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-stone-200 text-ink text-xs focus:outline-none focus:border-ink">
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition">
+            Request Withdrawal
+          </button>
+        </form>
+      </div>
+
+      <!-- Transactions List -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-extrabold text-ink">Transactions</h3>
+        <div id="user-transactions-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Active Workspace Link -->
+      <div class="clean-card rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Active Link</span>
+          <span class="px-2 py-0.5 rounded-full bg-stonebg text-ink text-[10px] font-bold">Live</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-stonebg px-2.5 py-1.5 rounded-xl border border-stone-200">
+          <input id="account-server-link" type="text" readonly class="bg-transparent text-[11px] text-ink w-full focus:outline-none font-mono">
+          <button type="button" onclick="copyCurrentServerLink()" class="px-3 py-1 rounded-lg bg-ink text-white text-[11px] font-bold shrink-0">
+            Copy
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MANAGEMENT CONSOLE (0768922559 / Sean 700) -->
+    <!-- Tabs: Approvals, Products, Accounts        -->
+    <!-- ========================================== -->
+    <main id="view-console" class="hidden p-3.5 space-y-3.5">
+      <div class="clean-card rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-ink">IMRANIA Operations</h2>
+          <p class="text-xs text-muted">Buwombo lukman • 0768922559</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-goldpill text-amberval text-[11px] font-bold">
+          Active
+        </span>
+      </div>
+
+      <!-- Console Tabs: Approvals, Products, Accounts -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 bg-white border border-stone-200 rounded-xl">
+        <button type="button" onclick="switchConsoleSubtab('approvals')" id="console-tab-approvals" class="py-2 rounded-lg text-xs font-bold bg-ink text-white">
+          Approvals
+        </button>
+        <button type="button" onclick="switchConsoleSubtab('products')" id="console-tab-products" class="py-2 rounded-lg text-xs font-bold text-muted">
+          Products
+        </button>
+        <button type="button" onclick="switchConsoleSubtab('accounts')" id="console-tab-accounts" class="py-2 rounded-lg text-xs font-bold text-muted">
+          Accounts
+        </button>
+      </div>
+
+      <!-- Subtab 1: Approvals (Deposits & Withdrawals) -->
+      <div id="console-sub-approvals" class="space-y-3.5">
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Deposits</h3>
+          <div id="console-deposits-queue" class="space-y-2.5"></div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Withdrawals</h3>
+          <div id="console-withdrawals-queue" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Subtab 2: Products (Edit Existing & Add New Cars) -->
+      <div id="console-sub-products" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Vehicle Plans</h3>
+          <button type="button" onclick="openProductModal()" class="px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-bold">
+            + Add Car
+          </button>
+        </div>
+        <div id="console-products-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Subtab 3: Registered Accounts -->
+      <div id="console-sub-accounts" class="hidden space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Registered Accounts</h3>
+        <div id="console-accounts-list" class="space-y-2"></div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAVIGATION BAR                      -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[420px] bg-white border-t border-stone-200">
+      <div class="grid grid-cols-5 py-1.5 px-1">
+        <button type="button" onclick="switchNav('home')" class="nav-btn flex flex-col items-center justify-center py-1 text-ink" data-target="home">
+          <i class="fa-solid fa-house text-sm mb-0.5"></i>
+          <span class="text-[10px] font-bold">Home</span>
+        </button>
+        <button type="button" onclick="switchNav('plans')" class="nav-btn flex flex-col items-center justify-center py-1 text-muted" data-target="plans">
+          <i class="fa-solid fa-car text-sm mb-0.5"></i>
+          <span class="text-[10px] font-medium">Plans</span>
+        </button>
+        <button type="button" onclick="switchNav('invite')" class="nav-btn flex flex-col items-center justify-center py-1 text-muted" data-target="invite">
+          <i class="fa-solid fa-user-plus text-sm mb-0.5"></i>
+          <span class="text-[10px] font-medium">Invite</span>
+        </button>
+        <button type="button" onclick="switchNav('deposit')" class="nav-btn flex flex-col items-center justify-center py-1 text-muted" data-target="deposit">
+          <i class="fa-solid fa-wallet text-sm mb-0.5"></i>
+          <span class="text-[10px] font-medium">Deposit</span>
+        </button>
+        <button type="button" onclick="switchNav('account')" class="nav-btn flex flex-col items-center justify-center py-1 text-muted" data-target="account">
+          <i class="fa-regular fa-user text-sm mb-0.5"></i>
+          <span class="text-[10px] font-medium">Account</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 12 LUXURY CAR INVESTMENT PLANS (50 DAYS CYCLE, 28% DAILY DEFAULT)
+    // =========================================================================
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'car-1',
+        name: 'Range Rover Evoque SE',
+        category: 'SUV',
+        price: 40000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-2',
+        name: 'Toyota Land Cruiser Prado',
+        category: 'SUV',
+        price: 75000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-3',
+        name: 'Mercedes-Benz C300 AMG Line',
+        category: 'EXECUTIVE',
+        price: 120000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-4',
+        name: 'BMW X5 xDrive40i',
+        category: 'SUV',
+        price: 180000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-5',
+        name: 'Porsche Macan GTS',
+        category: 'SUPERCAR',
+        price: 250000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-6',
+        name: 'Mercedes-AMG G63',
+        category: 'SUV',
+        price: 450000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-7',
+        name: 'Lexus LX 600',
+        category: 'EXECUTIVE',
+        price: 800000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-8',
+        name: 'Bentley Flying Spur V8',
+        category: 'EXECUTIVE',
+        price: 1500000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-9',
+        name: 'Lamborghini Urus S',
+        category: 'SUPERCAR',
+        price: 2500000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-10',
+        name: 'Ferrari 296 GTB',
+        category: 'SUPERCAR',
+        price: 4000000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-11',
+        name: 'Rolls-Royce Cullinan',
+        category: 'EXECUTIVE',
+        price: 6000000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1631295868223-63265b40d9e4?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'car-12',
+        name: 'Bugatti Chiron Pur Sport',
+        category: 'HYPERCAR',
+        price: 7500000,
+        dailyPct: 28,
+        durationDays: 50,
+        active: true,
+        image: 'https://images.unsplash.com/photo-1566024164372-0281f1133aa6?auto=format&fit=crop&w=800&q=80'
+      }
+    ];
+
+    const INVITE_MILESTONES = [
+      { id: 'm-2', required: 2, reward: 50000, label: 'Invite 2 Friends' },
+      { id: 'm-10', required: 10, reward: 100000, label: 'Invite 10 Friends' },
+      { id: 'm-15', required: 15, reward: 400000, label: 'Invite 15 Friends' }
+    ];
+
+    // =========================================================================
+    // 2. LOCALSTORAGE STATE & HELPERS
+    // =========================================================================
+    const STORAGE_KEY = 'IMRANIA_COMPANY_STATE_V5';
+
+    function getDefaultState() {
+      return {
+        products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
+        users: [
+          {
+            id: 'usr-0768922559',
+            name: 'Buwombo lukman',
+            phone: '0768922559',
+            password: 'Sean 700',
+            refCode: 'IMR-768',
+            referredBy: null,
+            balance: 0,
+            earnedIncome: 0,
+            referralCommissions: 0,
+            claimedMilestones: [],
+            investments: []
+          }
+        ],
+        deposits: [],
+        withdrawals: [],
+        commissionLogs: [],
+        currentUserId: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.products) || parsed.products.length === 0) {
+            parsed.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+          }
+          if (!Array.isArray(parsed.users) || parsed.users.length === 0) {
+            parsed.users = getDefaultState().users;
+          }
+          parsed.deposits = Array.isArray(parsed.deposits) ? parsed.deposits : [];
+          parsed.withdrawals = Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [];
+          parsed.commissionLogs = Array.isArray(parsed.commissionLogs) ? parsed.commissionLogs : [];
+          return parsed;
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+      }
+      const initial = getDefaultState();
+      saveState(initial);
+      return initial;
+    }
+
+    let appState = loadState();
+
+    function saveState(stateToSave = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    function getCurrentUser() {
+      if (!appState.currentUserId) return null;
+      return appState.users.find(u => u.id === appState.currentUserId) || null;
+    }
+
+    function isAuthorizedManagementUser(user) {
+      return Boolean(user && user.phone === '0768922559' && user.password === 'Sean 700');
+    }
+
+    function formatUGX(val) {
+      return 'UGX ' + Math.round(Number(val || 0)).toLocaleString('en-US');
+    }
+
+    function calcDailyProfit(car) {
+      return Math.round(Number(car.price || 0) * (Number(car.dailyPct || 0) / 100));
+    }
+
+    function calcTotalReturn(car) {
+      return calcDailyProfit(car) * Number(car.durationDays || 0);
+    }
+
+    function copyText(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copied`, 'info');
+      } catch (e) {
+        showToast('Could not copy', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyRecipientNumber() {
+      copyText('0768922559', '0768922559');
+    }
+
+    function copyReferralLink() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const base = window.location.origin + window.location.pathname;
+      copyText(`${base}?ref=${user.refCode}`, 'Referral link');
+    }
+
+    function getExactServerLink() {
+      return window.location.href;
+    }
+
+    function copyCurrentServerLink() {
+      copyText(getExactServerLink(), 'Server link');
+    }
+
+    // =========================================================================
+    // 3. TOAST & APPROVED WITHDRAWAL DETECTOR
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styleClass = type === 'error' ? 'border-red-500 text-red-700' : 'border-ink text-ink';
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl bg-white border ${styleClass} shadow-md text-xs font-bold transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    let latestApprovedWithdrawalRecord = null;
+
+    function showWithdrawalApprovedModal(wth) {
+      latestApprovedWithdrawalRecord = wth;
+      const net = wth.netAmount !== undefined ? wth.netAmount : Math.round(wth.amount * 0.87);
+      document.getElementById('detector-modal-msg').innerHTML =
+        `Withdrawal <strong>#${wth.id}</strong> for <strong>${formatUGX(wth.amount)}</strong> (Net: <strong>${formatUGX(net)}</strong> after 13% fee) to <strong>${wth.userPhone}</strong> has been approved.`;
+      const modal = document.getElementById('withdrawal-detector-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function dismissDetectorModal() {
+      const modal = document.getElementById('withdrawal-detector-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openLatestApprovedModal() {
+      if (latestApprovedWithdrawalRecord) {
+        showWithdrawalApprovedModal(latestApprovedWithdrawalRecord);
+      }
+    }
+
+    function detectApprovedWithdrawals() {
+      appState = loadState();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const myWithdrawals = appState.withdrawals.filter(w => w.userId === user.id);
+      const approved = myWithdrawals.filter(w => w.status === 'APPROVED');
+
+      const badge = document.getElementById('detector-approved-badge');
+      if (badge) badge.textContent = `${approved.length} Approved`;
+
+      const banner = document.getElementById('approved-withdrawal-banner');
+      const bannerText = document.getElementById('approved-banner-text');
+
+      if (approved.length > 0) {
+        const newest = approved[0];
+        latestApprovedWithdrawalRecord = newest;
+        if (banner && bannerText) {
+          bannerText.textContent = `Approved: ${formatUGX(newest.amount)} (#${newest.id})`;
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        }
+      } else if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+
+      const newlyApproved = approved.find(w => !w.alertShown);
+      if (newlyApproved) {
+        newlyApproved.alertShown = true;
+        saveState();
+        showWithdrawalApprovedModal(newlyApproved);
+        renderAllViews();
+      }
+    }
+
+    setInterval(detectApprovedWithdrawals, 2000);
+    window.addEventListener('storage', detectApprovedWithdrawals);
+
+    // =========================================================================
+    // 4. AUTHENTICATION (LOGIN, REGISTER & REGISTERED ACCOUNTS TABLE)
+    // =========================================================================
+    function switchAuthTab(mode) {
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-register-btn');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        loginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-ink text-white transition';
+        regBtn.className = 'py-2 rounded-lg text-xs font-bold text-muted hover:text-ink transition';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        regBtn.className = 'py-2 rounded-lg text-xs font-bold bg-ink text-white transition';
+        loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-muted hover:text-ink transition';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('login-phone').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (phone === '0768922559' && password === 'Sean 700') {
+        let director = appState.users.find(u => u.phone === '0768922559');
+        if (!director) {
+          director = {
+            id: 'usr-0768922559',
+            name: 'Buwombo lukman',
+            phone: '0768922559',
+            password: 'Sean 700',
+            refCode: 'IMR-768',
+            referredBy: null,
+            balance: 0,
+            earnedIncome: 0,
+            referralCommissions: 0,
+            claimedMilestones: [],
+            investments: []
+          };
+          appState.users.unshift(director);
+        } else {
+          director.password = 'Sean 700';
+        }
+        appState.currentUserId = director.id;
+        saveState();
+        enterAuthenticatedApp();
+        showToast('Logged in successfully', 'info');
+        return;
+      }
+
+      const account = appState.users.find(u => u.phone === phone && u.password === password);
+      if (!account) {
+        showToast('Invalid phone number or password', 'error');
+        return;
+      }
+
+      appState.currentUserId = account.id;
+      saveState();
+      enterAuthenticatedApp();
+      showToast(`Welcome back, ${account.name}`, 'info');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const refInput = document.getElementById('reg-ref').value.trim().toUpperCase();
+
+      if (!name || !phone || !password) {
+        showToast('Please fill all required fields', 'error');
+        return;
+      }
+
+      if (appState.users.some(u => u.phone === phone)) {
+        showToast('Phone number already registered', 'error');
+        return;
+      }
+
+      const newAccount = {
+        id: 'usr-' + Date.now(),
+        name,
+        phone,
+        password,
+        refCode: 'IMR-' + Math.floor(100 + Math.random() * 900),
+        referredBy: refInput || null,
+        balance: 0,
+        earnedIncome: 0,
+        referralCommissions: 0,
+        claimedMilestones: [],
+        investments: []
+      };
+
+      appState.users.push(newAccount);
+      appState.currentUserId = newAccount.id;
+      saveState();
+      enterAuthenticatedApp();
+      showToast('Account registered and logged in', 'info');
+    }
+
+    function logoutUser() {
+      appState.currentUserId = null;
+      saveState();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    function enterAuthenticatedApp() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const isMgmt = isAuthorizedManagementUser(user);
+      const badge = document.getElementById('director-badge');
+      const consoleBtn = document.getElementById('header-console-btn');
+
+      if (isMgmt) {
+        badge.classList.remove('hidden');
+        consoleBtn.classList.remove('hidden');
+        consoleBtn.classList.add('flex');
+      } else {
+        badge.classList.add('hidden');
+        consoleBtn.classList.add('hidden');
+        consoleBtn.classList.remove('flex');
+        if (!document.getElementById('view-console').classList.contains('hidden')) {
+          switchNav('home');
+        }
+      }
+
+      document.getElementById('header-user-info').textContent = `${user.name} • ${user.phone}`;
+      document.getElementById('account-profile-line').textContent = `${user.name} • ${user.phone}`;
+
+      renderAllViews();
+      detectApprovedWithdrawals();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    function switchNav(tab) {
+      const user = getCurrentUser();
+      if (tab === 'console' && !isAuthorizedManagementUser(user)) {
+        tab = 'home';
+      }
+
+      ['home', 'plans', 'invite', 'deposit', 'account', 'console'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.target === tab;
+        btn.className = `nav-btn flex flex-col items-center justify-center py-1 ${active ? 'text-ink font-bold' : 'text-muted font-medium'}`;
+      });
+
+      if (tab === 'deposit') {
+        resetDepositFlow();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAllViews();
+    }
+
+    function switchConsoleSubtab(sub) {
+      ['approvals', 'products', 'accounts'].forEach(tab => {
+        const sec = document.getElementById('console-sub-' + tab);
+        const btn = document.getElementById('console-tab-' + tab);
+        if (tab === sub) {
+          sec.classList.remove('hidden');
+          btn.className = 'py-2 rounded-lg text-xs font-bold bg-ink text-white';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'py-2 rounded-lg text-xs font-bold text-muted';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. DEPOSIT FLOW (NETWORK -> AMOUNT & PHONE -> 5s CONNECTING -> 0768922559)
+    // =========================================================================
+    let selectedDepositNetwork = 'MTN';
+    let connectingInterval = null;
+    let connectingTimer = null;
+    let depositProofDataUrl = '';
+
+    function selectNetwork(net) {
+      selectedDepositNetwork = net;
+      const mtnBtn = document.getElementById('net-btn-MTN');
+      const airtelBtn = document.getElementById('net-btn-AIRTEL');
+
+      if (net === 'MTN') {
+        mtnBtn.className = 'net-choice-btn py-2.5 px-3 rounded-xl bg-ink text-white border border-ink text-xs font-extrabold flex items-center justify-center gap-2 transition';
+        airtelBtn.className = 'net-choice-btn py-2.5 px-3 rounded-xl bg-stonebg text-ink border border-stone-200 text-xs font-bold flex items-center justify-center gap-2 transition';
+      } else {
+        airtelBtn.className = 'net-choice-btn py-2.5 px-3 rounded-xl bg-ink text-white border border-ink text-xs font-extrabold flex items-center justify-center gap-2 transition';
+        mtnBtn.className = 'net-choice-btn py-2.5 px-3 rounded-xl bg-stonebg text-ink border border-stone-200 text-xs font-bold flex items-center justify-center gap-2 transition';
+      }
+    }
+
+    function resetDepositFlow() {
+      if (connectingInterval) clearInterval(connectingInterval);
+      if (connectingTimer) clearTimeout(connectingTimer);
+
+      document.getElementById('deposit-step-input').classList.remove('hidden');
+      document.getElementById('deposit-connecting-screen').classList.add('hidden');
+      document.getElementById('deposit-recipient-proof-screen').classList.add('hidden');
+    }
+
+    function startFiveSecondConnecting() {
+      const amount = Number(document.getElementById('dep-amount').value || 0);
+      const phone = document.getElementById('dep-sender-phone').value.trim();
+
+      if (amount < 5000) {
+        showToast('Minimum deposit is UGX 5,000', 'error');
+        return;
+      }
+      if (!phone || phone.length < 9) {
+        showToast('Enter a valid phone number', 'error');
+        return;
+      }
+
+      document.getElementById('deposit-step-input').classList.add('hidden');
+      document.getElementById('deposit-recipient-proof-screen').classList.add('hidden');
+      document.getElementById('deposit-connecting-screen').classList.remove('hidden');
+
+      let secs = 5;
+      document.getElementById('connecting-subtext').textContent = `${selectedDepositNetwork} • ${phone}`;
+      document.getElementById('connecting-countdown').textContent = `${secs}s`;
+
+      if (connectingInterval) clearInterval(connectingInterval);
+      if (connectingTimer) clearTimeout(connectingTimer);
+
+      connectingInterval = setInterval(() => {
+        secs -= 1;
+        if (secs >= 0) {
+          document.getElementById('connecting-countdown').textContent = `${secs}s`;
+        }
+      }, 1000);
+
+      connectingTimer = setTimeout(() => {
+        clearInterval(connectingInterval);
+        document.getElementById('deposit-connecting-screen').classList.add('hidden');
+        document.getElementById('deposit-recipient-proof-screen').classList.remove('hidden');
+
+        document.getElementById('summary-network-badge').textContent =
+          selectedDepositNetwork === 'MTN' ? 'MTN MoMo' : 'Airtel Money';
+        document.getElementById('summary-amount-line').textContent =
+          `${formatUGX(amount)} • From ${phone}`;
+      }, 5000);
+    }
+
+    function previewDepositFile(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        depositProofDataUrl = '';
+        document.getElementById('dep-preview-box').classList.add('hidden');
+        document.getElementById('dep-file-label').textContent = 'Tap to select screenshot';
+        return;
+      }
+      document.getElementById('dep-file-label').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        depositProofDataUrl = e.target.result;
+        document.getElementById('dep-preview-img').src = depositProofDataUrl;
+        document.getElementById('dep-preview-box').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitDepositProof(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const amount = Number(document.getElementById('dep-amount').value);
+      const senderPhone = document.getElementById('dep-sender-phone').value.trim();
+      const txId = document.getElementById('dep-txid').value.trim();
+
+      if (!txId) {
+        showToast('Please enter transaction ID', 'error');
+        return;
+      }
+
+      appState.deposits.unshift({
+        id: 'DEP-' + Math.floor(1000 + Math.random() * 9000),
+        userId: user.id,
+        userName: user.name,
+        userPhone: user.phone,
+        network: selectedDepositNetwork,
+        senderPhone,
+        amount,
+        txId,
+        proofImg: depositProofDataUrl || '',
+        status: 'PENDING',
+        createdAt: new Date().toLocaleString()
+      });
+
+      saveState();
+
+      document.getElementById('dep-txid').value = '';
+      document.getElementById('dep-proof-file').value = '';
+      depositProofDataUrl = '';
+      document.getElementById('dep-preview-box').classList.add('hidden');
+      document.getElementById('dep-file-label').textContent = 'Tap to select screenshot';
+
+      resetDepositFlow();
+      renderAllViews();
+      showToast('Pending deposit submitted', 'info');
+    }
+
+    // =========================================================================
+    // 7. INVESTMENTS, 24H EARNINGS, 13% WITHDRAWAL & REFERRAL MILESTONES
+    // =========================================================================
+    function investInCar(carId) {
+      const user = getCurrentUser();
+      const car = appState.products.find(c => c.id === carId);
+      if (!user || !car) return;
+
+      if (user.balance < car.price) {
+        showToast(`Need ${formatUGX(car.price)} in wallet`, 'error');
+        switchNav('deposit');
+        document.getElementById('dep-amount').value = car.price;
+        return;
+      }
+
+      const dailyYield = calcDailyProfit(car);
+      user.balance -= car.price;
+      user.investments.unshift({
+        id: 'inv-' + Date.now(),
+        carId: car.id,
+        carName: car.name,
+        price: car.price,
+        dailyYield,
+        daysRemaining: car.durationDays,
+        createdAt: new Date().toLocaleString()
+      });
+
+      saveState();
+      renderAllViews();
+      showToast(`Invested in ${car.name}`, 'info');
+    }
+
+    function collectDailyEarnings() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      let totalCollected = 0;
+      user.investments.forEach(inv => {
+        if (inv.daysRemaining > 0) {
+          totalCollected += inv.dailyYield;
+          inv.daysRemaining -= 1;
+        }
+      });
+
+      if (totalCollected <= 0) {
+        showToast('No active cycle yield available', 'error');
+        return;
+      }
+
+      user.balance += totalCollected;
+      user.earnedIncome = (user.earnedIncome || 0) + totalCollected;
+      saveState();
+      renderAllViews();
+      showToast(`Collected ${formatUGX(totalCollected)}`, 'info');
+    }
+
+    function updateWithdrawalFeePreview() {
+      const gross = Number(document.getElementById('with-amount').value || 0);
+      const fee = Math.round(gross * 0.13);
+      const net = Math.max(0, gross - fee);
+      document.getElementById('with-fee-preview').textContent = formatUGX(fee);
+      document.getElementById('with-net-preview').textContent = formatUGX(net);
+    }
+
+    function submitWithdrawalRequest(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const network = document.getElementById('with-network').value;
+      const amount = Number(document.getElementById('with-amount').value || 0);
+      const phone = document.getElementById('with-phone').value.trim();
+
+      if (amount < 5000) {
+        showToast('Minimum withdrawal is UGX 5,000', 'error');
+        return;
+      }
+      if (!phone || phone.length < 9) {
+        showToast('Enter a valid phone number', 'error');
+        return;
+      }
+      if (amount > user.balance) {
+        showToast('Insufficient wallet balance', 'error');
+        return;
+      }
+
+      const feeAmount = Math.round(amount * 0.13);
+      const netAmount = Math.max(0, amount - feeAmount);
+
+      user.balance -= amount;
+      appState.withdrawals.unshift({
+        id: 'WTH-' + Math.floor(1000 + Math.random() * 9000),
+        userId: user.id,
+        userName: user.name,
+        network,
+        userPhone: phone,
+        amount,
+        feeRate: 13,
+        feeAmount,
+        netAmount,
+        status: 'PENDING',
+        alertShown: false,
+        createdAt: new Date().toLocaleString()
+      });
+
+      saveState();
+      e.target.reset();
+      updateWithdrawalFeePreview();
+      renderAllViews();
+      showToast(`Withdrawal requested (${formatUGX(netAmount)} net)`, 'info');
+    }
+
+    function awardMultiLevelCommissions(depositor, depositAmount) {
+      if (!depositor || !depositor.referredBy) return;
+
+      const lv1 = appState.users.find(u => u.refCode === depositor.referredBy);
+      if (!lv1) return;
+
+      const c1 = Math.round(depositAmount * 0.30);
+      lv1.balance += c1;
+      lv1.referralCommissions = (lv1.referralCommissions || 0) + c1;
+      appState.commissionLogs.unshift({
+        toUserId: lv1.id,
+        fromName: depositor.name,
+        level: 'LV1 (30%)',
+        amount: c1,
+        date: new Date().toLocaleString()
+      });
+
+      if (!lv1.referredBy) return;
+      const lv2 = appState.users.find(u => u.refCode === lv1.referredBy);
+      if (!lv2) return;
+
+      const c2 = Math.round(depositAmount * 0.10);
+      lv2.balance += c2;
+      lv2.referralCommissions = (lv2.referralCommissions || 0) + c2;
+      appState.commissionLogs.unshift({
+        toUserId: lv2.id,
+        fromName: depositor.name,
+        level: 'LV2 (10%)',
+        amount: c2,
+        date: new Date().toLocaleString()
+      });
+
+      if (!lv2.referredBy) return;
+      const lv3 = appState.users.find(u => u.refCode === lv2.referredBy);
+      if (!lv3) return;
+
+      const c3 = Math.round(depositAmount * 0.02);
+      lv3.balance += c3;
+      lv3.referralCommissions = (lv3.referralCommissions || 0) + c3;
+      appState.commissionLogs.unshift({
+        toUserId: lv3.id,
+        fromName: depositor.name,
+        level: 'LV3 (2%)',
+        amount: c3,
+        date: new Date().toLocaleString()
+      });
+    }
+
+    function claimMilestoneReward(milestoneId) {
+      const user = getCurrentUser();
+      const m = INVITE_MILESTONES.find(item => item.id === milestoneId);
+      if (!user || !m) return;
+
+      const inviteCount = appState.users.filter(u => u.referredBy === user.refCode).length;
+      if (inviteCount < m.required) {
+        showToast(`Requires ${m.required} invites`, 'error');
+        return;
+      }
+      if (user.claimedMilestones.includes(m.id)) {
+        showToast('Reward already claimed', 'info');
+        return;
+      }
+
+      user.claimedMilestones.push(m.id);
+      user.balance += m.reward;
+      user.referralCommissions = (user.referralCommissions || 0) + m.reward;
+      saveState();
+      renderAllViews();
+      showToast(`Claimed ${formatUGX(m.reward)}`, 'info');
+    }
+
+    // =========================================================================
+    // 8. MANAGEMENT CONSOLE ACTIONS (0768922559 / Sean 700)
+    // =========================================================================
+    function openProductModal(carId = null) {
+      if (!isAuthorizedManagementUser(getCurrentUser())) return;
+
+      const modal = document.getElementById('product-editor-modal');
+      const title = document.getElementById('prod-modal-title');
+
+      if (carId) {
+        const car = appState.products.find(p => p.id === carId);
+        if (!car) return;
+        title.textContent = 'Edit Vehicle';
+        document.getElementById('edit-prod-id').value = car.id;
+        document.getElementById('edit-prod-name').value = car.name;
+        document.getElementById('edit-prod-price').value = car.price;
+        document.getElementById('edit-prod-cat').value = car.category;
+        document.getElementById('edit-prod-pct').value = car.dailyPct;
+        document.getElementById('edit-prod-days').value = car.durationDays;
+        document.getElementById('edit-prod-img').value = car.image;
+        document.getElementById('edit-prod-active').checked = car.active !== false;
+      } else {
+        title.textContent = 'Add Vehicle';
+        document.getElementById('edit-prod-id').value = '';
+        document.getElementById('edit-prod-name').value = '';
+        document.getElementById('edit-prod-price').value = 100000;
+        document.getElementById('edit-prod-cat').value = 'SUV';
+        document.getElementById('edit-prod-pct').value = 28;
+        document.getElementById('edit-prod-days').value = 50;
+        document.getElementById('edit-prod-img').value = 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80';
+        document.getElementById('edit-prod-active').checked = true;
+      }
+
+      updateModalCalcPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('product-editor-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateModalCalcPreview() {
+      const price = Number(document.getElementById('edit-prod-price').value || 0);
+      const pct = Number(document.getElementById('edit-prod-pct').value || 0);
+      const days = Number(document.getElementById('edit-prod-days').value || 0);
+      const daily = Math.round(price * (pct / 100));
+      document.getElementById('modal-preview-daily').textContent = formatUGX(daily);
+      document.getElementById('modal-preview-total').textContent = formatUGX(daily * days);
+    }
+
+    function saveProductFromModal(e) {
+      e.preventDefault();
+      if (!isAuthorizedManagementUser(getCurrentUser())) return;
+
+      const id = document.getElementById('edit-prod-id').value;
+      const name = document.getElementById('edit-prod-name').value.trim();
+      const price = Number(document.getElementById('edit-prod-price').value);
+      const category = document.getElementById('edit-prod-cat').value;
+      const dailyPct = Number(document.getElementById('edit-prod-pct').value);
+      const durationDays = Number(document.getElementById('edit-prod-days').value);
+      const image = document.getElementById('edit-prod-img').value.trim();
+      const active = document.getElementById('edit-prod-active').checked;
+
+      if (id) {
+        const car = appState.products.find(p => p.id === id);
+        if (car) {
+          car.name = name;
+          car.price = price;
+          car.category = category;
+          car.dailyPct = dailyPct;
+          car.durationDays = durationDays;
+          car.image = image;
+          car.active = active;
+        }
+        showToast('Vehicle updated', 'info');
+      } else {
+        appState.products.unshift({
+          id: 'car-' + Date.now(),
+          name,
+          price,
+          category,
+          dailyPct,
+          durationDays,
+          image,
+          active
+        });
+        showToast('Vehicle added', 'info');
+      }
+
+      saveState();
+      closeProductModal();
+      renderAllViews();
+    }
+
+    function approveDeposit(depId) {
+      if (!isAuthorizedManagementUser(getCurrentUser())) return;
+      const dep = appState.deposits.find(d => d.id === depId);
+      if (!dep || dep.status !== 'PENDING') return;
+
+      dep.status = 'APPROVED';
+      const targetUser = appState.users.find(u => u.id === dep.userId);
+      if (targetUser) {
+        targetUser.balance += dep.amount;
+        awardMultiLevelCommissions(targetUser, dep.amount);
+      }
+      saveState();
+      renderAllViews();
+      showToast(`Approved ${formatUGX(dep.amount)}`, 'info');
+    }
+
+    function rejectDeposit(depId) {
+      if (!isAuthorizedManagementUser(getCurrentUser())) return;
+      const dep = appState.deposits.find(d => d.id === depId);
+      if (!dep || dep.status !== 'PENDING') return;
+      dep.status = 'REJECTED';
+      saveState();
+      renderAllViews();
+      showToast('Deposit rejected', 'error');
+    }
+
+    function approveWithdrawal(wthId) {
+      if (!isAuthorizedManagementUser(getCurrentUser())) return;
+      const wth = appState.withdrawals.find(w => w.id === wthId);
+      if (!wth || wth.status !== 'PENDING') return;
+
+      wth.status = 'APPROVED';
+      wth.alertShown = false;
+      saveState();
+      renderAllViews();
+      detectApprovedWithdrawals();
+      showToast('Withdrawal approved', 'info');
+    }
+
+    function rejectWithdrawal(wthId) {
+      if (!isAuthorizedManagementUser(getCurrentUser())) return;
+      const wth = appState.withdrawals.find(w => w.id === wthId);
+      if (!wth || wth.status !== 'PENDING') return;
+
+      wth.status = 'REJECTED';
+      const targetUser = appState.users.find(u => u.id === wth.userId);
+      if (targetUser) {
+        targetUser.balance += wth.amount;
+      }
+      saveState();
+      renderAllViews();
+      showToast('Withdrawal rejected and refunded', 'error');
+    }
+
+    function openProofModal(depId) {
+      const dep = appState.deposits.find(d => d.id === depId);
+      if (!dep || !dep.proofImg) return;
+      document.getElementById('proof-viewer-img').src = dep.proofImg;
+      document.getElementById('proof-viewer-meta').textContent =
+        `${dep.userName} (${dep.senderPhone}) • ${formatUGX(dep.amount)} • Ref: ${dep.txId}`;
+      const modal = document.getElementById('proof-viewer-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProofModal() {
+      const modal = document.getElementById('proof-viewer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 9. RENDERING
+    // =========================================================================
+    let activeCategoryFilter = 'ALL';
+
+    function filterFleet(category) {
+      activeCategoryFilter = category;
+      document.querySelectorAll('.fleet-filter-btn').forEach(btn => {
+        if (btn.dataset.cat === category) {
+          btn.className = 'fleet-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-ink text-white shrink-0';
+        } else {
+          btn.className = 'fleet-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-ink border border-stone-200 shrink-0';
+        }
+      });
+      renderFleetPlans();
+    }
+
+    function buildVehicleCardHtml(car) {
+      const daily = calcDailyProfit(car);
+      const total = calcTotalReturn(car);
+
+      return `
+        <div class="clean-card rounded-2xl p-3.5 space-y-3">
+          <div class="relative w-full aspect-[16/10] h-44 rounded-xl overflow-hidden bg-stonebg border border-stone-200">
+            <img src="${escapeHtml(car.image)}" alt="${escapeHtml(car.name)}" onerror="this.onerror=null;this.src='https://placehold.co/800x500/F7F5F2/18181B?text=IMRANIA+CAR';" class="w-full h-full object-cover object-center">
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 text-emeraldroi text-[10px] font-extrabold shadow-xs">
+              ${car.durationDays} Days • ${car.dailyPct}%/24h
+            </span>
+            <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-espresso/90 text-white text-[10px] font-bold">
+              ${escapeHtml(car.category || 'LUXURY')}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-ink truncate">${escapeHtml(car.name)}</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-stonebg text-ink text-[11px] font-bold shrink-0">
+              ${car.durationDays}d Cycle
+            </span>
+          </div>
+
+          <div class="metric-well rounded-xl py-2.5 px-2 grid grid-cols-3 gap-1 text-center">
+            <div>
+              <span class="text-[11px] text-muted block">Price</span>
+              <span class="text-xs font-extrabold text-ink">${formatUGX(car.price)}</span>
+            </div>
+            <div>
+              <span class="text-[11px] text-muted block">24h Income</span>
+              <span class="text-xs font-extrabold text-emeraldroi">${formatUGX(daily)}</span>
+            </div>
+            <div>
+              <span class="text-[11px] text-muted block">Total Return</span>
+              <span class="text-xs font-extrabold text-amberval">${formatUGX(total)}</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="investInCar('${car.id}')" class="w-full py-3 rounded-xl bg-ink hover:bg-neutral-800 text-white font-bold text-xs transition">
+            Invest • ${formatUGX(car.price)}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderFleetPlans() {
+      const activeCars = appState.products.filter(p => p.active !== false);
+      const filtered = activeCategoryFilter === 'ALL'
+        ? activeCars
+        : activeCars.filter(p => p.category === activeCategoryFilter);
+
+      const catalogEl = document.getElementById('fleet-catalog-container');
+      if (catalogEl) {
+        catalogEl.innerHTML = filtered.length
+          ? filtered.map(buildVehicleCardHtml).join('')
+          : `<p class="text-xs text-muted text-center py-6 clean-card rounded-2xl">No vehicles in this category.</p>`;
+      }
+
+      const featuredEl = document.getElementById('featured-cars-container');
+      if (featuredEl) {
+        featuredEl.innerHTML = activeCars.slice(0, 3).map(buildVehicleCardHtml).join('');
+      }
+    }
+
+    function renderAllViews() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('home-balance').textContent = formatUGX(user.balance);
+      document.getElementById('account-balance').textContent = formatUGX(user.balance);
+      document.getElementById('home-user-code').textContent = user.refCode;
+      document.getElementById('home-earned-income').textContent = formatUGX(user.earnedIncome || 0);
+      document.getElementById('home-referral-comm').textContent = formatUGX(user.referralCommissions || 0);
+      document.getElementById('home-active-cars').textContent = user.investments.length;
+      const serverLinkInput = document.getElementById('account-server-link');
+      if (serverLinkInput) serverLinkInput.value = getExactServerLink();
+
+      // Active investments
+      const portEl = document.getElementById('my-portfolio-list');
+      if (user.investments.length === 0) {
+        portEl.innerHTML = `<p class="text-xs text-muted py-1">No active car investments.</p>`;
+      } else {
+        portEl.innerHTML = user.investments.map(inv => {
+          const matchedCar = appState.products.find(p => p.id === inv.carId);
+          const thumbSrc = matchedCar && matchedCar.image
+            ? matchedCar.image
+            : 'https://placehold.co/320x200/F7F5F2/18181B?text=CAR';
+          return `
+            <div class="metric-well rounded-xl p-2.5 flex items-center gap-3">
+              <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(inv.carName)}" onerror="this.onerror=null;this.src='https://placehold.co/320x200/F7F5F2/18181B?text=CAR';" class="w-20 h-14 rounded-xl object-cover border border-stone-200 shrink-0">
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-extrabold text-ink truncate">${escapeHtml(inv.carName)}</p>
+                <p class="text-[11px] text-muted">24h: <strong class="text-emeraldroi">${formatUGX(inv.dailyYield)}</strong> • ${inv.daysRemaining}d left</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-mintpill text-emeraldroi text-[10px] font-bold shrink-0">Active</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderFleetPlans();
+
+      // Invite tab
+      const invites = appState.users.filter(u => u.referredBy === user.refCode);
+      document.getElementById('team-ref-code').textContent = user.refCode;
+      document.getElementById('team-invite-count').textContent = invites.length;
+      const base = window.location.origin + window.location.pathname;
+      document.getElementById('team-ref-link').value = `${base}?ref=${user.refCode}`;
+
+      document.getElementById('milestone-rewards-list').innerHTML = INVITE_MILESTONES.map(m => {
+        const count = invites.length;
+        const pct = Math.min(100, Math.round((count / m.required) * 100));
+        const claimed = user.claimedMilestones.includes(m.id);
+        const canClaim = count >= m.required && !claimed;
+
+        return `
+          <div class="clean-card rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-extrabold text-ink">${m.label}</h4>
+                <p class="text-xs font-bold text-emeraldroi">${formatUGX(m.reward)}</p>
+              </div>
+              <button type="button" onclick="claimMilestoneReward('${m.id}')" ${!canClaim ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-[11px] font-bold ${claimed ? 'bg-stonebg text-muted' : canClaim ? 'bg-ink text-white' : 'bg-stonebg text-muted border border-stone-200'}">
+                ${claimed ? 'Claimed' : canClaim ? 'Claim Reward' : `${count}/${m.required}`}
+              </button>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-stonebg overflow-hidden">
+              <div class="h-full bg-ink transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const logs = appState.commissionLogs.filter(l => l.toUserId === user.id);
+      const logsEl = document.getElementById('team-members-list');
+      if (logs.length === 0 && invites.length === 0) {
+        logsEl.innerHTML = `<p class="text-xs text-muted">No referrals or commissions recorded yet.</p>`;
+      } else {
+        const invHtml = invites.map(inv => `
+          <div class="flex justify-between items-center py-1 border-b border-stone-100 text-ink">
+            <span class="font-semibold">${escapeHtml(inv.name)} (${escapeHtml(inv.phone)})</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stonebg">Invited</span>
+          </div>
+        `).join('');
+        const logHtml = logs.map(l => `
+          <div class="flex justify-between items-center py-1 border-b border-stone-100 text-ink">
+            <span><strong>${l.level}</strong> • ${escapeHtml(l.fromName)}</span>
+            <span class="font-extrabold text-emeraldroi">+${formatUGX(l.amount)}</span>
+          </div>
+        `).join('');
+        logsEl.innerHTML = invHtml + logHtml;
+      }
+
+      // Account transactions (Deposits + Withdrawals)
+      const myDeps = appState.deposits.filter(d => d.userId === user.id).map(d => ({ ...d, kind: 'Deposit' }));
+      const myWths = appState.withdrawals.filter(w => w.userId === user.id).map(w => ({ ...w, kind: 'Withdrawal' }));
+      const txList = [...myDeps, ...myWths];
+      const txEl = document.getElementById('user-transactions-list');
+
+      if (txList.length === 0) {
+        txEl.innerHTML = `<p class="text-xs text-muted text-center py-4 clean-card rounded-2xl">No transactions yet.</p>`;
+      } else {
+        txEl.innerHTML = txList.map(item => {
+          const isApproved = item.status === 'APPROVED';
+          const isRejected = item.status === 'REJECTED';
+          const badgeCls = isApproved ? 'bg-mintpill text-emeraldroi' : isRejected ? 'bg-red-100 text-red-700' : 'bg-goldpill text-amberval';
+          const feeDetail = item.kind === 'Withdrawal'
+            ? `<p class="text-[10px] text-muted">13% Fee: ${formatUGX(item.feeAmount)} • Net: <strong class="text-emeraldroi">${formatUGX(item.netAmount)}</strong></p>`
+            : `<p class="text-[10px] text-muted">${escapeHtml(item.network || '')} • Ref: ${escapeHtml(item.txId || '')}</p>`;
+
+          return `
+            <div class="clean-card rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-ink">${item.kind} • ${item.id}</span>
+                <p class="text-xs font-bold text-ink mt-0.5">${formatUGX(item.amount)}</p>
+                ${feeDetail}
+                <p class="text-[10px] text-muted">${item.createdAt}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${badgeCls}">${item.status}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderManagementConsole();
+    }
+
+    function renderManagementConsole() {
+      const user = getCurrentUser();
+      if (!isAuthorizedManagementUser(user)) return;
+
+      // 1. Deposits Queue
+      const depQueue = document.getElementById('console-deposits-queue');
+      depQueue.innerHTML = appState.deposits.length === 0
+        ? `<p class="text-xs text-muted text-center py-3 clean-card rounded-2xl">No deposits.</p>`
+        : appState.deposits.map(dep => `
+          <div class="clean-card rounded-2xl p-3.5 space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-extrabold text-ink">${escapeHtml(dep.userName)} (${escapeHtml(dep.senderPhone)})</p>
+                <p class="text-xs font-bold text-emeraldroi">${formatUGX(dep.amount)} • ${escapeHtml(dep.network)}</p>
+                <p class="text-[11px] text-muted font-mono">TxID: ${escapeHtml(dep.txId)}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${dep.status === 'APPROVED' ? 'bg-mintpill text-emeraldroi' : dep.status === 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-goldpill text-amberval'}">${dep.status}</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+              ${dep.proofImg
+                ? `<button type="button" onclick="openProofModal('${dep.id}')" class="text-[11px] font-bold text-ink underline">View Proof</button>`
+                : `<span class="text-[11px] text-muted">No image</span>`}
+              ${dep.status === 'PENDING' ? `
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="rejectDeposit('${dep.id}')" class="px-2.5 py-1.5 rounded-xl bg-stonebg text-ink text-[11px] font-bold">Reject</button>
+                  <button type="button" onclick="approveDeposit('${dep.id}')" class="px-3 py-1.5 rounded-xl bg-ink text-white text-[11px] font-bold">Approve</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+
+      // 2. Withdrawals Queue
+      const wthQueue = document.getElementById('console-withdrawals-queue');
+      wthQueue.innerHTML = appState.withdrawals.length === 0
+        ? `<p class="text-xs text-muted text-center py-3 clean-card rounded-2xl">No withdrawals.</p>`
+        : appState.withdrawals.map(wth => {
+          const fee = wth.feeAmount !== undefined ? wth.feeAmount : Math.round(wth.amount * 0.13);
+          const net = wth.netAmount !== undefined ? wth.netAmount : Math.max(0, wth.amount - fee);
+          return `
+            <div class="clean-card rounded-2xl p-3.5 space-y-2">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs font-extrabold text-ink">${escapeHtml(wth.userName)} • ${escapeHtml(wth.userPhone)}</p>
+                  <p class="text-[11px] text-muted">${escapeHtml(wth.network || 'MTN')} • Gross: <strong class="text-ink">${formatUGX(wth.amount)}</strong></p>
+                  <p class="text-[11px] text-muted">13% Fee: <strong class="text-amberval">${formatUGX(fee)}</strong> • Net: <strong class="text-emeraldroi">${formatUGX(net)}</strong></p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${wth.status === 'APPROVED' ? 'bg-mintpill text-emeraldroi' : wth.status === 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-goldpill text-amberval'}">${wth.status}</span>
+              </div>
+              ${wth.status === 'PENDING' ? `
+                <div class="flex justify-end gap-1.5 pt-2 border-t border-stone-100">
+                  <button type="button" onclick="rejectWithdrawal('${wth.id}')" class="px-2.5 py-1.5 rounded-xl bg-stonebg text-ink text-[11px] font-bold">Reject</button>
+                  <button type="button" onclick="approveWithdrawal('${wth.id}')" class="px-3 py-1.5 rounded-xl bg-ink text-white text-[11px] font-bold">Approve</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+      // 3. Products Editor List
+      const prodList = document.getElementById('console-products-list');
+      prodList.innerHTML = appState.products.map(car => `
+        <div class="clean-card rounded-2xl p-3 space-y-2.5">
+          <div class="w-full aspect-[16/10] h-36 rounded-xl overflow-hidden bg-stonebg border border-stone-200">
+            <img src="${escapeHtml(car.image)}" alt="${escapeHtml(car.name)}" onerror="this.onerror=null;this.src='https://placehold.co/800x500/F7F5F2/18181B?text=IMRANIA+CAR';" class="w-full h-full object-cover object-center">
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-ink truncate">${escapeHtml(car.name)}</p>
+              <p class="text-[11px] text-muted">${formatUGX(car.price)} • ${car.dailyPct}%/24h • ${car.durationDays}d • ${car.active !== false ? 'Active' : 'Hidden'}</p>
+            </div>
+            <button type="button" onclick="openProductModal('${car.id}')" class="px-3 py-1.5 rounded-xl bg-stonebg hover:bg-stonesub text-ink text-xs font-bold shrink-0">
+              Edit
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. Accounts List
+      const accList = document.getElementById('console-accounts-list');
+      accList.innerHTML = appState.users.map(u => `
+        <div class="clean-card rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-extrabold text-ink">${escapeHtml(u.name)}</p>
+            <p class="text-[11px] text-muted">${escapeHtml(u.phone)} • Code: <span class="font-mono">${escapeHtml(u.refCode)}</span></p>
+          </div>
+          <span class="text-xs font-extrabold text-emeraldroi">${formatUGX(u.balance)}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateWithdrawalFeePreview();
+      const serverLinkInput = document.getElementById('account-server-link');
+      if (serverLinkInput) serverLinkInput.value = getExactServerLink();
+
+      const params = new URLSearchParams(window.location.search);
+      const refFromUrl = params.get('ref');
+      if (refFromUrl) {
+        const regRef = document.getElementById('reg-ref');
+        if (regRef) regRef.value = refFromUrl.toUpperCase();
+        switchAuthTab('register');
+      }
+
+      const existingSession = getCurrentUser();
+      if (existingSession) {
+        enterAuthenticatedApp();
+      }
+    });
+  </script>
+</body>
+</html>
